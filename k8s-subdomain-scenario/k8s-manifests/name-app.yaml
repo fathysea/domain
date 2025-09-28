@@ -1,0 +1,50 @@
+---
+# Name App Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: name-app-deployment
+  labels:
+    app: name-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: name-app
+  template:
+    metadata:
+      labels:
+        app: name-app
+    spec:
+      containers:
+      - name: name-app
+        image: khaledhawil/name-app:latest
+        ports:
+        - containerPort: 5000
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+
+---
+# Name App Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: name-app-service
+spec:
+  selector:
+    app: name-app
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 5000
+  type: ClusterIP
